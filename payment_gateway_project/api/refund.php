@@ -1,0 +1,5 @@
+<?php
+session_start();if(!isset($_SESSION["admin_id"])){header("Location: ../login.php");exit;}require_once "../config/db.php";
+$id=(int)($_POST["id"]??0);$stmt=$conn->prepare("SELECT amount FROM transactions WHERE id=? AND status='SUCCESS'");$stmt->bind_param("i",$id);$stmt->execute();$r=$stmt->get_result()->fetch_assoc();if(!$r)die("Transaction not refundable.");
+$conn->begin_transaction();try{$u=$conn->prepare("UPDATE transactions SET status='REFUNDED' WHERE id=?");$u->bind_param("i",$id);$u->execute();$reason="Customer refund";$i=$conn->prepare("INSERT INTO refunds(transaction_id,amount,reason,status) VALUES(?,?,?,'COMPLETED')");$i->bind_param("ids",$id,$r["amount"],$reason);$i->execute();$conn->commit();header("Location: ../refunds.php");}catch(Throwable $e){$conn->rollback();die("Refund failed.");}
+?>
