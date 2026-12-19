@@ -1,0 +1,19 @@
+body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(45deg,red,blue);
+    color:white;
+}
+.container{
+border: 1px solid black;
+background: transparent;
+background-color: white;
+color:black;
+border-radius: 10px;
+}
+.form{
+    display: flex;
+    justify-content: center;
+}
