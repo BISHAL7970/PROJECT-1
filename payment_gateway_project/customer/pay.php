@@ -1,8 +1,0 @@
-<?php
-session_start();if(!isset($_SESSION["customer_id"])){header("Location: login.php");exit;}require_once "../config/db.php";
-$id=$_SESSION["customer_id"];$s=$conn->prepare("SELECT name,email,phone FROM customers WHERE id=?");$s->bind_param("i",$id);$s->execute();$c=$s->get_result()->fetch_assoc();
-$amount=(float)($_POST["amount"]??0);$method=trim($_POST["method"]??"");$product=trim($_POST["product"]??"");if($amount<=0||!$method||!$product)die("Invalid checkout.");
-$order="ORD".date("YmdHis").random_int(100,999);$status=["SUCCESS","SUCCESS","SUCCESS","PENDING","FAILED"][random_int(0,4)];
-$s=$conn->prepare("INSERT INTO transactions(order_id,customer_name,customer_email,amount,payment_method,status) VALUES(?,?,?,?,?,?)");$s->bind_param("sssdss",$order,$c["name"],$c["email"],$amount,$method,$status);$s->execute();$tid=$s->insert_id;$ref="PAY".date("YmdHis").random_int(1000,9999);$gateway="Demo Gateway";$currency="INR";$s=$conn->prepare("INSERT INTO payments(transaction_id,payment_reference,gateway,currency) VALUES(?,?,?,?)");$s->bind_param("isss",$tid,$ref,$gateway,$currency);$s->execute();
-?>
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Payment Result</title><link rel="stylesheet" href="../assets/css/style.css"></head><body class="receipt-bg"><div class="receipt"><div class="logo">💳</div><h1>Payment <?=$status?></h1><p>Order: <?=$order?></p><h2>₹<?=number_format($amount,2)?></h2><p>Method: <?=htmlspecialchars($method)?></p><p class="muted">Demo payment only; no real money was processed.</p><a class="btn primary" href="../receipt.php?id=<?=$tid?>">View Receipt</a></div></body></html>
